@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지식시장 수행평가 종합 시스템 v9</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #aec6cf; 
+            --secondary-color: #b39eb5; 
+            --mint-color: #b4e7ce; 
+            --text-color: #4a4a4a;
+            --border-color: #e2e8f0;
+            --warning-color: #ffe5e5;
+            --danger-color: #feb2b2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+
+        .container { width: 100%; max-width: 820px; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); position: relative; }
+        h2 { text-align: center; margin-bottom: 20px; color: #5a6b7c; }
+        h3 { margin-top: 25px; margin-bottom: 10px; color: #2d3748; border-left: 4px solid var(--secondary-color); padding-left: 8px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .admin-trigger { position: absolute; top: 20px; right: 20px; z-index: 999; }
+        .btn-sm { background-color: #e2e8f0; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; color: #64748b; font-weight: bold; }
+        .btn-sm:hover { background-color: #cbd5e1; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+        
+        input[type="text"], input[type="password"], input[type="number"], select, textarea {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; outline: none; background-color: #fff; display: block;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        input:focus, select:focus, textarea:focus { border-color: var(--secondary-color); }
+
+        .info-text { background-color: #f1f5f9; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 20px; font-size: 0.92rem; border-left: 4px solid var(--primary-color); }
+        .alert-text { background-color: var(--warning-color); padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #c53030; font-weight: bold; margin-bottom: 15px; text-align: center;}
+
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .btn-menu { background-color: #f8fafc; border: 2px solid #e2e8f0; padding: 20px; border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: bold; text-align: center; transition: all 0.2s; }
+        .btn-menu:hover { border-color: var(--secondary-color); background-color: #f1f5f9; }
+        .btn-menu.disabled { background-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; border-color: #cbd5e1; opacity: 0.6; }
+
+        .eval-student-card { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 18px; border-radius: 12px; margin-bottom: 15px; }
+        
+        .btn-block { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-submit { background-color: var(--mint-color); color: #2d3748; }
+        .btn-back { background-color: #e2e8f0; color: #4a4a4a; margin-top: 15px; }
+
+        .radio-options { display: flex; justify-content: space-between; background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 6px; margin-bottom: 10px; }
+        .radio-label { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; cursor: pointer; }
+
+        /* [차단 방지 전용 모달] 화면 자체에 그려지는 비밀번호 상자 */
+        .admin-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
+        .modal-body { background: #fff; padding: 25px; border-radius: 12px; width: 320px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center; }
+
+        /* 마스터 총괄 제어판 독립 분리 스타일 */
+        .admin-container { max-width: 1200px; display: none; background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        .table-wrapper { overflow-x: auto; margin-bottom: 15px; background: #fff; border-radius: 8px; border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 720px; }
+        th, td { border: 1px solid var(--border-color); padding: 10px; text-align: center; }
+        th { background-color: #f1f5f9; color:#4a5568; }
+        
+        .class-section { border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-top: 10px; margin-bottom: 15px; background: #fff; }
+        .toggle-panel { display: flex; flex-wrap: wrap; gap: 15px; background: #edf2f7; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+
+        .class-filter-buttons { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+        .btn-filter { padding: 6px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+        .btn-filter.active { background: #4c51bf; color: #fff; border-color: #4c51bf; }
+
+        .section-content { display: block; margin-top: 10px; }
+        .section-content.collapsed { display: none; }
+        .btn-toggle-view { background: #e2e8f0; border: none; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; font-weight: bold; color:#4a5568; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+        .user-header { display: flex; justify-content: space-between; background: #e2e8f0; padding: 10px 15px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="customAdminModal" class="admin-modal">
+        <div class="modal-body">
+            <h4 style="margin-bottom: 12px; color: #4a5568;">🔑 교사용 마스터 비밀번호</h4>
+            <p style="font-size: 0.8rem; color: #a0aec0; margin-bottom: 15px;">관리자 인증 보안 코드를 입력하십시오.</p>
+            <input type="password" id="modalInputPw" placeholder="비밀번호 4자리 입력" style="margin-bottom: 15px; text-align: center;">
+            <button class="btn-block btn-submit" onclick="verifyAdminPassword()" style="margin-top: 0;">인증 완료</button>
+            <button class="btn-block" onclick="closeAdminModal()" style="background:#e2e8f0; color:#4a4a4a;">닫기</button>
+        </div>
+    </div>
+
+    <div id="mainContainer" class="container">
+        <button class="admin-trigger btn-sm" onclick="openAdminModal()">관리자 페이지</button>
+
+        <div id="pageLogin" class="page active">
+            <h2>지식시장 로그인 및 계정 등록</h2>
+            <div class="alert-text">⚠️ 비밀번호는 본인이 원하는 숫자 4자리로 설정하고 꼭 기억하세요! <br>팅겨도 같은 반/번호/이름과 설정한 비밀번호를 치면 작성기록이 복구됩니다.</div>
+            
+            <div class="form-grid">
+                <div>
+                    <label>반</label>
+                    <select id="loginClass" required>
+                        <option value="">선택(반)</option>
+                        <option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option>
+                    </select>
+                </div>
+                <div>
+                    <label>번호</label>
+                    <select id="loginNumber" required>
+                        <option value="">선택(번)</option>
+                        <option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option>
+                        <option value="6">6번</option><option value="7">7번</option><option value="8">8번</option><option value="9">9번</option><option value="10">10번</option>
+                        <option value="11">11번</option><option value="12">12번</option><option value="13">13번</option><option value="14">14번</option><option value="15">15번</option>
+                        <option value="16">16번</option><option value="17">17번</option><option value="18">18번</option><option value="19">19번</option><option value="20">20번</option>
+                        <option value="21">21번</option><option value="22">22번</option><option value="23">23번</option><option value="24">24번</option><option value="25">25번</option>
+                    </select>
+                </div>
+                <div>
+                    <label>이름</label>
+                    <input type="text" id="loginName" placeholder="성명 전체 입력">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>숫자 비밀번호 (4자리 설정)</label>
+                <input type="password" id="loginPw" maxlength="4" placeholder="자신이 원하는 비번 숫자 4자리">
+            </div>
+            <button class="btn-block btn-submit" style="background-color: var(--primary-color); color:white;" onclick="handleLogin()">로그인 / 학생 등록하고 입장</button>
+        </div>
+
+        <div id="pageMenu" class="page">
+            <div class="user-header">
+                <span id="displayUserInfo">-</span>
+                <button class="btn-sm" onclick="handleLogout()">로그아웃</button>
+            </div>
+            <h2>수행평가 대시보드</h2>
+            <p style="text-align:center; font-size:0.9rem; color:#718096; margin-bottom:10px;">선생님이 활성화한 메뉴만 진입할 수 있습니다.</p>
+            
+            <div class="menu-grid">
+                <div id="menu_seller" class="btn-menu" onclick="enterMenu('seller')">1. 판매자로 참여<br><span style="font-size:0.8rem; font-weight:normal;">(구매 태도 평가)</span></div>
+                <div id="menu_buyer" class="btn-menu" onclick="enterMenu('buyer')">2. 구매자로 참여<br><span style="font-size:0.8rem; font-weight:normal;">(설명 발표 평가)</span></div>
+                <div id="menu_team" class="btn-menu" onclick="enterMenu('team')">3. 조원(동료) 평가<br><span style="font-size:0.8rem; font-weight:normal;">(조원 기여도 및 사유)</span></div>
+                <div id="menu_self" class="btn-menu" onclick="enterMenu('self')">4. 자기 평가<br><span style="font-size:0.8rem; font-weight:normal;">(나의 탐구 성찰)</span></div>
+            </div>
+            <div id="menu_score" class="btn-menu" style="margin-top:12px; display:block;" onclick="enterMenu('score')">🔑 5. 내 수행평가 점수 / 피드백 확인란</div>
+        </div>
+
+        <div id="pageSeller" class="page">
+            <h2>1. 판매자 평가 (구매자 태도)</h2>
+            <div class="info-text">💡 우리 부스에 방문한 구매자들의 태도를 평가해 주세요. <br><span style="color:red; font-weight:bold;">※ 이름은 반드시 성을 붙여 전체 이름을 정확하게 적어주세요.</span></div>
+            <form id="sellerForm" onsubmit="submitSellerEval(event)">
+                <div class="form-group" style="width:200px;">
+                    <label>⏱️ 현재 활동 회차</label>
+                    <select id="sellerRound" required>
+                        <option value="1회차">1회차 타임</option><option value="2회차">2회차 타임</option><option value="3회차">3회차 타임</option>
+                    </select>
+                </div>
+                <div class="eval-student-card">
+                    <label style="color:#2b6cb0;">👤 방문 구매자 1 (필수)</label>
+                    <input type="text" id="buyerName1" required placeholder="성명 입력 (예: 김철수)">
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="buyerAttitude1" value="매우 부족">매우 부족</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude1" value="부족">부족</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude1" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude1" value="우수">우수</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude1" value="매우 우수">매우 우수</label>
+                    </div>
+                </div>
+                <div class="eval-student-card">
+                    <label style="color:#718096;">👤 방문 구매자 2 (선택)</label>
+                    <input type="text" id="buyerName2" placeholder="성명 입력">
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="buyerAttitude2" value="매우 부족">매우 부족</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude2" value="부족">부족</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude2" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude2" value="우수">우수</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude2" value="매우 우수">매우 우수</label>
+                    </div>
+                </div>
+                <div class="eval-student-card">
+                    <label style="color:#718096;">👤 방문 구매자 3 (선택)</label>
+                    <input type="text" id="buyerName3" placeholder="성명 입력">
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="buyerAttitude3" value="매우 부족">매우 부족</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude3" value="부족">부족</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude3" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude3" value="우수">우수</label>
+                        <label class="radio-label"><input type="radio" name="buyerAttitude3" value="매우 우수">매우 우수</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-block btn-submit">평가 제출하기</button>
+            </form>
+            <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
+        </div>
+
+        <div id="pageBuyer" class="page">
+            <h2>2. 구매자 평가 (판매자 발표)</h2>
+            <div class="info-text">💡 내가 방문한 탐구 부스의 설명자들을 평가해 주세요. <br><span style="color:red; font-weight:bold;">※ 이름은 반드시 성을 붙여 전체 이름을 정확하게 적어주세요.</span></div>
+            <form id="buyerForm" onsubmit="submitBuyerEval(event)">
+                <div class="form-group" style="width:230px;">
+                    <label>⛺ 방문 부스 조 선택</label>
+                    <select id="buyerBooth" required>
+                        <option value="">-- 조 선택 --</option>
+                        <option value="열평형 조">열평형 조</option><option value="열의 이동방식 조">열의 이동방식 조</option><option value="비열 조">비열 조</option><option value="열팽창 조">열팽창 조</option>
+                    </select>
+                </div>
+                <div class="eval-student-card">
+                    <label style="color:#6b46c1;">👤 판매자(설명자) 1 (필수)</label>
+                    <input type="text" id="sellerName1" required placeholder="설명 학생 성명 입력">
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="sellerScore1" value="매우 못함">매우 못함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore1" value="못함">못함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore1" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore1" value="잘함">잘함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore1" value="매우 잘함">매우 잘함</label>
+                    </div>
+                </div>
+                <div class="eval-student-card">
+                    <label style="color:#718096;">👤 판매자(설명자) 2 (선택)</label>
+                    <input type="text" id="sellerName2" placeholder="설명 학생 성명 입력">
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="sellerScore2" value="매우 못함">매우 못함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore2" value="못함">못함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore2" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore2" value="잘함">잘함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore2" value="매우 잘함">매우 잘함</label>
+                    </div>
+                </div>
+                <div class="eval-student-card">
+                    <label style="color:#718096;">👤 판매자(설명자) 3 (선택)</label>
+                    <input type="text" id="sellerName3" placeholder="설명 학생 성명 입력">
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="sellerScore3" value="매우 못함">매우 못함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore3" value="못함">못함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore3" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore3" value="잘함">잘함</label>
+                        <label class="radio-label"><input type="radio" name="sellerScore3" value="매우 잘함">매우 잘함</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-block btn-submit">평가 제출하기</button>
+            </form>
+            <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
+        </div>
+
+        <div id="pageTeam" class="page">
+            <h2>3. 조원(동료) 평가</h2>
+            <div class="info-text">💡 같은 조에서 함께 고생한 조원들의 활동 참여도를 상호 평가해 주세요. <br><span style="color:red; font-weight:bold;">※ 이름은 반드시 성을 붙여 전체 이름을 정확하게 적어주세요.</span></div>
+            <form id="teamForm" onsubmit="submitTeamEval(event)">
+                <div class="eval-student-card">
+                    <label>👤 평가 대상 조원 이름</label>
+                    <input type="text" id="teamTargetName" required placeholder="조원 성명 전체 입력 (예: 홍길동)">
+                    
+                    <label style="margin-top:12px;">📊 협력 및 참여 기여도 (5단계)</label>
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="teamScore" value="매우 미흡">매우 미흡</label>
+                        <label class="radio-label"><input type="radio" name="teamScore" value="미흡">미흡</label>
+                        <label class="radio-label"><input type="radio" name="teamScore" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="teamScore" value="우수">우수</label>
+                        <label class="radio-label"><input type="radio" name="teamScore" value="매우 우수">매우 우수</label>
+                    </div>
+                    
+                    <label style="margin-top:12px;">✍️ 그렇게 평가한 구체적인 사유</label>
+                    <textarea id="teamReason" required placeholder="조원이 기여한 점이나 활동 참여 태도를 정직하게 서술하세요."></textarea>
+                </div>
+                <button type="submit" class="btn-block btn-submit">동료 평가 제출</button>
+            </form>
+            <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
+        </div>
+
+        <div id="pageSelf" class="page">
+            <h2>4. 나의 성찰 자기 평가</h2>
+            <div class="info-text">💡 지식시장 부스 운영 및 참여 활동 과정에서 자기 자신을 정직하게 성찰해 봅니다.</div>
+            <form id="selfForm" onsubmit="submitSelfEval(event)">
+                <div class="eval-student-card">
+                    <label>📊 본인의 프로젝트 참여 총평 (5단계)</label>
+                    <div class="radio-options">
+                        <label class="radio-label"><input type="radio" name="selfScore" value="매우 미흡">매우 미흡</label>
+                        <label class="radio-label"><input type="radio" name="selfScore" value="미흡">미흡</label>
+                        <label class="radio-label"><input type="radio" name="selfScore" value="보통" checked>보통</label>
+                        <label class="radio-label"><input type="radio" name="selfScore" value="우수">우수</label>
+                        <label class="radio-label"><input type="radio" name="selfScore" value="매우 우수">매우 우수</label>
+                    </div>
+                    
+                    <label style="margin-top:12px;">✍️ 스스로 배우고 성장한 점 및 반성할 점</label>
+                    <textarea id="selfReason" required placeholder="내가 수행한 역할과 참여 수준에 대해 스스로 성찰한 사유를 작성하세요."></textarea>
+                </div>
+                <button type="submit" class="btn-block btn-submit">자기 평가 제출</button>
+            </form>
+            <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
+        </div>
+
+        <div id="pageScore" class="page">
+            <h2>🔑 나의 수행평가 최종 결과 확인</h2>
+            <div class="info-text">교과 담당 선생님이 평가 점수 조회를 활성화한 뒤 확인 가능한 보안 서랍입니다.</div>
+            <div class="eval-student-card" style="background: #fff; border: 2px solid var(--primary-color);">
+                <p style="font-size:1.1rem; margin-bottom:8px;">📌 <span id="scoreStudentLabel">학생</span> 수행 정량 평가</p>
+                <div style="font-size:1.4rem; font-weight:bold; color:#2c5282; margin-bottom:15px;" id="scoreDisplayValue">점수가 아직 입력되지 않았습니다.</div>
+                <label>💬 담당 교사 총평 및 피드백 코멘트:</label>
+                <div id="feedbackDisplayValue" style="background:#f7fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; min-height:60px; font-size:0.95rem;">-</div>
+            </div>
+            <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
+        </div>
+    </div>
+
+    <div id="masterAdminContainer" class="admin-container">
+        <h2>📊 지식시장 총괄 마스터 관제 센터</h2>
+        <p style="text-align: center; margin-bottom: 20px; color:#ef4444; font-weight:bold;">🔓 인증 보안 수준: 교사 관리 모드 활성화</p>
+        
+        <h3>⚙️ 학생단 접속 메뉴 활성화 스위치 (실시간 제어)
+            <button class="btn-toggle-view" onclick="toggleSection('sec_switch')">접기/펼치기</button>
+        </h3>
+        <div id="sec_switch" class="section-content toggle-panel">
+            <label><input type="checkbox" id="toggle_seller" checked onchange="updateMenuControl()"> 1. 판매자평가 오픈</label>
+            <label><input type="checkbox" id="toggle_buyer" checked onchange="updateMenuControl()"> 2. 구매자평가 오픈</label>
+            <label><input type="checkbox" id="toggle_team" checked onchange="updateMenuControl()"> 3. 동료평가 오픈</label>
+            <label><input type="checkbox" id="toggle_self" checked onchange="updateMenuControl()"> 4. 자기평가 오픈</label>
+            <label><input type="checkbox" id="toggle_score" checked onchange="updateMenuControl()"> 5. 성적확인 서랍 오픈</label>
+        </div>
+
+        <h3>👥 가입된 학생 명부 및 수행 채점 (반별 필터링)
+            <button class="btn-toggle-view" onclick="toggleSection('sec_accounts')">접기/펼치기</button>
+        </h3>
+        <div id="sec_accounts" class="section-content">
+            <div class="class-filter-buttons">
+                <button id="btn_account_1" class="btn-filter active" onclick="changeClassFilter('account', 1)">1반</button>
+                <button id="btn_account_2" class="btn-filter" onclick="changeClassFilter('account', 2)">2반</button>
+                <button id="btn_account_3" class="btn-filter" onclick="changeClassFilter('account', 3)">3반</button>
+                <button id="btn_account_4" class="btn-filter" onclick="changeClassFilter('account', 4)">4반</button>
+                <button id="btn_account_5" class="btn-filter" onclick="changeClassFilter('account', 5)">5반</button>
+                <button id="btn_account_6" class="btn-filter" onclick="changeClassFilter('account', 6)">6반</button>
+                <button id="btn_account_7" class="btn-filter" onclick="changeClassFilter('account', 7)">7반</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>소속반</th><th>번호</th><th>성명</th><th>지정 암호</th><th>수행 점수</th><th>종합 피드백 입력</th><th>조작</th></tr>
+                    </thead>
+                    <tbody id="adminUserAccountTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <h3>📥 평가 부문별 엑셀(CSV) 백업본 다운로드
+            <button class="btn-toggle-view" onclick="toggleSection('sec_csv')">접기/펼치기</button>
+        </h3>
+        <div id="sec_csv" class="section-content admin-buttons">
+            <button class="btn-block btn-download" onclick="downloadCSV('seller')" style="background-color: #cbd5e1; margin-bottom:5px;">📥 1. 판매자평가(구매자태도) 내보내기</button>
+            <button class="btn-block btn-download" onclick="downloadCSV('buyer')" style="background-color: #cbd5e1; margin-bottom:5px;">📥 2. 구매자평가(부스발표) 내보내기</button>
+            <button class="btn-block btn-download" onclick="downloadCSV('team')" style="background-color: #cbd5e1; margin-bottom:5px;">📥 3. 조원동료평가(사유포함) 내보내기</button>
+            <button class="btn-block btn-download" onclick="downloadCSV('self')" style="background-color: #cbd5e1; margin-bottom:5px;">📥 4. 자기성찰평가(사유포함) 내보내기</button>
+        </div>
+
+        <h3>📊 1. 구매자 태도 분석 리포트 (대상자별 묶음)
+            <button class="btn-toggle-view" onclick="toggleSection('sec_report1')">접기/펼치기</button>
+        </h3>
+        <div id="sec_report1" class="section-content">
+            <div class="class-filter-buttons">
+                <button id="btn_report1_1" class="btn-filter active" onclick="changeClassFilter('report1', 1)">1반</button>
+                <button id="btn_report1_2" class="btn-filter" onclick="changeClassFilter('report1', 2)">2반</button>
+                <button id="btn_report1_3" class="btn-filter" onclick="changeClassFilter('report1', 3)">3반</button>
+                <button id="btn_report1_4" class="btn-filter" onclick="changeClassFilter('report1', 4)">4반</button>
+                <button id="btn_report1_5" class="btn-filter" onclick="changeClassFilter('report1', 5)">5반</button>
+                <button id="btn_report1_6" class="btn-filter" onclick="changeClassFilter('report1', 6)">6반</button>
+                <button id="btn_report1_7" class="btn-filter" onclick="changeClassFilter('report1', 7)">7반</button>
+            </div>
+            <div id="groupedSellerView"></div>
+        </div>
+
+        <h3>📊 2. 판매자 발표 분석 리포트 (대상자별 묶음)
+            <button class="btn-toggle-view" onclick="toggleSection('sec_report2')">접기/펼치기</button>
+        </h3>
+        <div id="sec_report2" class="section-content">
+            <div class="class-filter-buttons">
+                <button id="btn_report2_1" class="btn-filter active" onclick="changeClassFilter('report2', 1)">1반</button>
+                <button id="btn_report2_2" class="btn-filter" onclick="changeClassFilter('report2', 2)">2반</button>
+                <button id="btn_report2_3" class="btn-filter" onclick="changeClassFilter('report2', 3)">3반</button>
+                <button id="btn_report2_4" class="btn-filter" onclick="changeClassFilter('report2', 4)">4반</button>
+                <button id="btn_report2_5" class="btn-filter" onclick="changeClassFilter('report2', 5)">5반</button>
+                <button id="btn_report2_6" class="btn-filter" onclick="changeClassFilter('report2', 6)">6반</button>
+                <button id="btn_report2_7" class="btn-filter" onclick="changeClassFilter('report2', 7)">7반</button>
+            </div>
+            <div id="groupedBuyerView"></div>
+        </div>
+
+        <h3>📊 3. 조원 동료 상호 평가 사유 리포트 (대상자별 묶음)
+            <button class="btn-toggle-view" onclick="toggleSection('sec_report3')">접기/펼치기</button>
+        </h3>
+        <div id="sec_report3" class="section-content">
+            <div class="class-filter-buttons">
+                <button id="btn_report3_1" class="btn-filter active" onclick="changeClassFilter('report3', 1)">1반</button>
+                <button id="btn_report3_2" class="btn-filter" onclick="changeClassFilter('report3', 2)">2반</button>
+                <button id="btn_report3_3" class="btn-filter" onclick="changeClassFilter('report3', 3)">3반</button>
+                <button id="btn_report3_4" class="btn-filter" onclick="changeClassFilter('report3', 4)">4반</button>
+                <button id="btn_report3_5" class="btn-filter" onclick="changeClassFilter('report3', 5)">5반</button>
+                <button id="btn_report3_6" class="btn-filter" onclick="changeClassFilter('report3', 6)">6반</button>
+                <button id="btn_report3_7" class="btn-filter" onclick="changeClassFilter('report3', 7)">7반</button>
+            </div>
+            <div id="groupedTeamView"></div>
+        </div>
+
+        <h3>📊 4. 학생별 자기 평가 성찰 리포트 (콤팩트 단일 엑셀 표 구조)
+            <button class="btn-toggle-view" onclick="toggleSection('sec_report4')">접기/펼치기</button>
+        </h3>
+        <div id="sec_report4" class="section-content">
+            <div class="class-filter-buttons">
+                <button id="btn_report4_1" class="btn-filter active" onclick="changeClassFilter('report4', 1)">1반</button>
+                <button id="btn_report4_2" class="btn-filter" onclick="changeClassFilter('report4', 2)">2반</button>
+                <button id="btn_report4_3" class="btn-filter" onclick="changeClassFilter('report4', 3)">3반</button>
+                <button id="btn_report4_4" class="btn-filter" onclick="changeClassFilter('report4', 4)">4반</button>
+                <button id="btn_report4_5" class="btn-filter" onclick="changeClassFilter('report4', 5)">5반</button>
+                <button id="btn_report4_6" class="btn-filter" onclick="changeClassFilter('report4', 6)">6반</button>
+                <button id="btn_report4_7" class="btn-filter" onclick="changeClassFilter('report4', 7)">7반</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>소속반</th><th>학번 번호</th><th>학생 성명</th><th>스스로 평가한 성찰단계</th><th>자기성찰 서술 사유 및 반성 내용</th><th>제출시간</th></tr>
+                    </thead>
+                    <tbody id="flatSelfTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <button class="btn-block btn-back" style="background:#4a5568; color:#fff;" onclick="goMainFromAdmin()">교사 관리 종료 (로그인 대문으로)</button>
+        <button class="btn-block" style="background-color: #ffb3ba; color: #333;" onclick="clearStorageAll()">⚠️ 데이터베이스 포맷 (전체 영구 삭제)</button>
+    </div>
+
+    <script>
+        // 캐시 및 스크립트 충돌 차단용 신규 전역 격리 프리셋 키 체인
+        var KEY_ACCOUNTS = "market_v9_accounts";
+        var KEY_SELLER = "market_v9_seller";
+        var KEY_BUYER = "market_v9_buyer";
+        var KEY_TEAM = "market_v9_team";
+        var KEY_SELF = "market_v9_self";
+        var KEY_PERMS = "market_v9_perms";
+
+        var currentSessionUser = null;
+        var menuPermissions = { seller: true, buyer: true, team: true, self: true, score: true };
+
+        var activeAccountClass = 1;
+        var activeReport1Class = 1;
+        var activeReport2Class = 1;
+        var activeReport3Class = 1;
+        var activeReport4Class = 1;
+
+        // 브라우저 윈도우 최초 로드 시 데이터 연동 구조 보존
+        window.onload = function() {
+            var savedPerms = localStorage.getItem(KEY_PERMS);
+            if(savedPerms) {
+                try {
+                    menuPermissions = JSON.parse(savedPerms);
+                    document.getElementById('toggle_seller').checked = !!menuPermissions.seller;
+                    document.getElementById('toggle_buyer').checked = !!menuPermissions.buyer;
+                    document.getElementById('toggle_team').checked = !!menuPermissions.team;
+                    document.getElementById('toggle_self').checked = !!menuPermissions.self;
+                    document.getElementById('toggle_score').checked = !!menuPermissions.score;
+                } catch(e) { console.log("Perm 복원 스킵"); }
+            }
+            refreshMenuUI();
+        };
+
+        // 모달창 여닫기 전용 함수 (팝업 차단 완전 우회)
+        function openAdminModal() {
+            document.getElementById('modalInputPw').value = ''; 
+            document.getElementById('customAdminModal').style.display = 'flex';
+            document.getElementById('modalInputPw').focus();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('customAdminModal').style.display = 'none';
+        }
+
+        function verifyAdminPassword() {
+            var inputPw = document.getElementById('modalInputPw').value;
+            if (inputPw === '4505') {
+                closeAdminModal();
+                document.getElementById('mainContainer').style.display = 'none';
+                document.getElementById('masterAdminContainer').style.display = 'block';
+                renderAdminDashboard(); 
+            } else {
+                alert('비밀번호가 올바르지 않습니다.');
+            }
+        }
+
+        function toggleSection(id) {
+            var el = document.getElementById(id);
+            if(el) { el.classList.toggle('collapsed'); }
+        }
+
+        function changeClassFilter(target, classNum) {
+            if(target === 'account') activeAccountClass = classNum;
+            if(target === 'report1') activeReport1Class = classNum;
+            if(target === 'report2') activeReport2Class = classNum;
+            if(target === 'report3') activeReport3Class = classNum;
+            if(target === 'report4') activeReport4Class = classNum;
+
+            for(var i = 1; i <= 7; i++) {
+                var btn = document.getElementById('btn_' + target + '_' + i);
+                if(btn) {
+                    if(i === classNum) { btn.classList.add('active'); }
+                    else { btn.classList.remove('active'); }
+                }
+            }
+            renderAdminDashboard();
+        }
+
+        function handleLogin() {
+            var cls = document.getElementById('loginClass').value;
+            var num = document.getElementById('loginNumber').value;
+            var name = document.getElementById('loginName').value.trim();
+            var pw = document.getElementById('loginPw').value.trim();
+
+            if(!cls || !num || !name || pw.length !== 4 || isNaN(pw)) {
+                alert('반, 번호, 이름 및 4자리 숫자 패스워드를 누락 없이 선택 및 입력해 주세요.'); return;
+            }
+
+            var userKey = "1-" + cls + "-" + num;
+            var savedAccounts = localStorage.getItem(KEY_ACCOUNTS);
+            var users = savedAccounts ? JSON.parse(savedAccounts) : {};
+
+            if(users[userKey]) {
+                if(users[userKey].pw !== pw) {
+                    alert('등록 실패: 이미 가입된 학번이며 비밀번호가 기존과 다릅니다.'); return;
+                }
+            } else {
+                users[userKey] = { classNum: parseInt(cls), number: parseInt(num), name: name, pw: pw, finalScore: '', feedback: '' };
+                localStorage.setItem(KEY_ACCOUNTS, JSON.stringify(users));
+            }
+
+            currentSessionUser = users[userKey];
+            currentSessionUser.key = userKey;
+
+            document.getElementById('displayUserInfo').innerText = "접속 계정: 1학년 " + cls + "반 " + num + "번 " + name + " 학생";
+            refreshMenuUI();
+            switchPage('pageMenu');
+        }
+
+        function handleLogout() {
+            currentSessionUser = null;
+            document.getElementById('loginPw').value = '';
+            switchPage('pageLogin');
+        }
+
+        function updateMenuControl() {
+            menuPermissions.seller = document.getElementById('toggle_seller').checked;
+            menuPermissions.buyer = document.getElementById('toggle_buyer').checked;
+            menuPermissions.team = document.getElementById('toggle_team').checked;
+            menuPermissions.self = document.getElementById('toggle_self').checked;
+            menuPermissions.score = document.getElementById('toggle_score').checked;
+
+            localStorage.setItem(KEY_PERMS, JSON.stringify(menuPermissions));
+            refreshMenuUI();
+        }
+
+        function refreshMenuUI() {
+            var menus = ['seller', 'buyer', 'team', 'self', 'score'];
+            for(var i=0; i<menus.length; i++) {
+                var el = document.getElementById("menu_" + menus[i]);
+                if(el) {
+                    if(menuPermissions[menus[i]]) { el.classList.remove('disabled'); }
+                    else { el.classList.add('disabled'); }
+                }
+            }
+        }
+
+        function enterMenu(menuType) {
+            if(!menuPermissions[menuType]) {
+                alert('현재 선생님께서 이 항목을 비활성화(잠금) 해두셨습니다. 안내를 기다리세요.'); return;
+            }
+            if(menuType === 'score') {
+                document.getElementById('scoreStudentLabel').innerText = currentSessionUser.name;
+                var savedAccounts = localStorage.getItem(KEY_ACCOUNTS);
+                var users = savedAccounts ? JSON.parse(savedAccounts) : {};
+                var me = users[currentSessionUser.key] || currentSessionUser;
+                document.getElementById('scoreDisplayValue').innerText = me.finalScore ? me.finalScore + " 점" : "아직 선생님의 채점 점수가 등록되지 않았습니다.";
+                document.getElementById('feedbackDisplayValue').innerText = me.feedback || "등록된 코멘트 총평 피드백이 없습니다.";
+            }
+            switchPage("page" + menuType.charAt(0).toUpperCase() + menuType.slice(1));
+        }
+
+        function exitSubPage() {
+            document.getElementById('sellerForm').reset();
+            document.getElementById('buyerForm').reset();
+            document.getElementById('teamForm').reset();
+            document.getElementById('selfForm').reset();
+            switchPage('pageMenu');
+        }
+
+        function submitSellerEval(event) {
+            event.preventDefault();
+            var round = document.getElementById('sellerRound').value;
+            var savedRecords = localStorage.getItem(KEY_SELLER);
+            var records = savedRecords ? JSON.parse(savedRecords) : [];
+
+            for(var i=1; i<=3; i++) {
+                var name = document.getElementById("buyerName" + i).value.trim();
+                if(name) {
+                    var score = document.querySelector("input[name='buyerAttitude" + i + "']:checked").value;
+                    records.push({
+                        round: round,
+                        targetClass: currentSessionUser.classNum, 
+                        evaluator: "1학년 " + currentSessionUser.classNum + "반 " + currentSessionUser.number + "번 " + currentSessionUser.name,
+                        targetName: name, score: score, time: new Date().toLocaleTimeString()
+                    });
+                }
+            }
+            localStorage.setItem(KEY_SELLER, JSON.stringify(records));
+            alert('구매자 평가 데이터가 보관되었습니다!'); exitSubPage();
+        }
+
+        function submitBuyerEval(event) {
+            event.preventDefault();
+            var booth = document.getElementById('buyerBooth').value;
+            var savedRecords = localStorage.getItem(KEY_BUYER);
+            var records = savedRecords ? JSON.parse(savedRecords) : [];
+
+            for(var i=1; i<=3; i++) {
+                var name = document.getElementById("sellerName" + i).value.trim();
+                if(name) {
+                    var score = document.querySelector("input[name='sellerScore" + i + "']:checked").value;
+                    records.push({
+                        booth: booth,
+                        targetClass: currentSessionUser.classNum,
+                        evaluator: "1학년 " + currentSessionUser.classNum + "반 " + currentSessionUser.number + "번 " + currentSessionUser.name,
+                        targetName: name, score: score, time: new Date().toLocaleTimeString()
+                    });
+                }
+            }
+            localStorage.setItem(KEY_BUYER, JSON.stringify(records));
+            alert('판매 부스 평가 데이터가 저장되었습니다!'); exitSubPage();
+        }
+
+        function submitTeamEval(event) {
+            event.preventDefault();
+            var target = document.getElementById('teamTargetName').value.trim();
+            var score = document.querySelector("input[name='teamScore']:checked").value;
+            var reason = document.getElementById('teamReason').value.trim();
+
+            var savedRecords = localStorage.getItem(KEY_TEAM);
+            var records = savedRecords ? JSON.parse(savedRecords) : [];
+            records.push({
+                targetClass: currentSessionUser.classNum,
+                evaluator: "1학년 " + currentSessionUser.classNum + "반 " + currentSessionUser.number + "번 " + currentSessionUser.name,
+                targetName: target, score: score, reason: reason, time: new Date().toLocaleTimeString()
+            });
+            localStorage.setItem(KEY_TEAM, JSON.stringify(records));
+            alert('조원 동료평가가 제출되었습니다!'); exitSubPage();
+        }
+
+        function submitSelfEval(event) {
+            event.preventDefault();
+            var score = document.querySelector("input[name='selfScore']:checked").value;
+            var reason = document.getElementById('selfReason').value.trim();
+
+            var savedRecords = localStorage.getItem(KEY_SELF);
+            var records = savedRecords ? JSON.parse(savedRecords) : [];
+            records.push({
+                targetClass: currentSessionUser.classNum,
+                evaluator: "1학년 " + currentSessionUser.classNum + "반 " + currentSessionUser.number + "번 " + currentSessionUser.name,
+                targetName: currentSessionUser.name, score: score, reason: reason, time: new Date().toLocaleTimeString()
+            });
+            localStorage.setItem(KEY_SELF, JSON.stringify(records));
+            alert('자기 성찰 데이터가 안전하게 저장되었습니다!'); exitSubPage();
+        }
+
+        function deleteStudentAccount(key, studentName) {
+            if(confirm('[계정 삭제] 정말로 ' + studentName + ' 학생의 계정을 삭제하겠습니까?')) {
+                var savedAccounts = localStorage.getItem(KEY_ACCOUNTS);
+                var users = savedAccounts ? JSON.parse(savedAccounts) : {};
+                if(users[key]) {
+                    delete users[key];
+                    localStorage.setItem(KEY_ACCOUNTS, JSON.stringify(users));
+                    alert('삭제 완료.');
+                    renderAdminDashboard();
+                }
+            }
+        }
+
+        function saveStudentScore(key) {
+            var savedAccounts = localStorage.getItem(KEY_ACCOUNTS);
+            var users = savedAccounts ? JSON.parse(savedAccounts) : {};
+            if(users[key]) {
+                users[key].finalScore = document.getElementById("score_input_" + key).value;
+                users[key].feedback = document.getElementById("feedback_input_" + key).value;
+                localStorage.setItem(KEY_ACCOUNTS, JSON.stringify(users));
+                alert('수행 평가 기록 반영 완료.');
+                renderAdminDashboard();
+            }
+        }
+
+        // 구형 엔진 호환성 가나다 분류 유틸리티
+        function processGroupingForClass(records, targetClass) {
+            var groups = {};
+            for(var i=0; i<records.length; i++) {
+                var r = records[i];
+                if(parseInt(r.targetClass) !== parseInt(targetClass)) continue;
+                if(!groups[r.targetName]) { groups[r.targetName] = { name: r.targetName, list: [] }; }
+                groups[r.targetName].list.push(r);
+            }
+            var arr = [];
+            for (var k in groups) { if (groups.hasOwnProperty(k)) { arr.push(groups[k]); } }
+            arr.sort(function(a, b) { return a.name.localeCompare(b.name, 'ko'); });
+            return arr;
+        }
+
+        function renderAdminDashboard() {
+            var accountTbody = document.getElementById('adminUserAccountTable');
+            var savedAccounts = localStorage.getItem(KEY_ACCOUNTS);
+            var users = savedAccounts ? JSON.parse(savedAccounts) : {};
+            accountTbody.innerHTML = '';
+            
+            var sortedKeys = [];
+            for (var key in users) { if (users.hasOwnProperty(key)) { sortedKeys.push(key); } }
+            sortedKeys.sort();
+            var hasAccountData = false;
+
+            for(var j=0; j<sortedKeys.length; j++) {
+                var k = sortedKeys[j];
+                var u = users[k];
+                if(parseInt(u.classNum) !== activeAccountClass) continue;
+                hasAccountData = true;
+                accountTbody.innerHTML += '<tr>' +
+                    '<td>1학년 ' + u.classNum + '반</td>' +
+                    '<td>' + u.number + '번</td>' +
+                    '<td><strong>' + u.name + '</strong></td>' +
+                    '<td style="color:#4c51bf; font-weight:bold;">' + u.pw + '</td>' +
+                    '<td><input type="text" style="width:65px; text-align:center;" id="score_input_' + k + '" value="' + (u.finalScore||'') + '" placeholder="점수"></td>' +
+                    '<td><input type="text" id="feedback_input_' + k + '" value="' + (u.feedback||'') + '" placeholder="피드백 입력"></td>' +
+                    '<td>' +
+                        '<button class="btn-sm" style="background:var(--mint-color); margin-right:4px;" onclick="saveStudentScore(\'' + k + '\')">반영</button>' +
+                        '<button class="btn-sm" style="background:var(--danger-color); color:#742a2a;" onclick="deleteStudentAccount(\'' + k + '\', \'' + u.name + '\')">삭제</button>' +
+                    '</td>' +
+                '</tr>';
+            }
+            if(!hasAccountData) accountTbody.innerHTML = '<tr><td colspan="7" style="color:#a0aec0;">현재 ' + activeAccountClass + '반에 등록된 학생 계정이 없습니다.</td></tr>';
+
+            // 3대 리포트 렌더링 호출 파이프라인
+            renderGroupedTable(1, KEY_SELLER, activeReport1Class, ['회차','평가자(학번포함)','구매 태도 평정','제출시간']);
+            renderGroupedTable(2, KEY_BUYER, activeReport2Class, ['방문 부스 조','평가자(학번포함)','설명 발표 평정','제출시간']);
+            renderGroupedTable(3, KEY_TEAM, activeReport3Class, ['평가자(조원)','동료 기여도 평정','구체적인 동료 상호평가 사유','시간']);
+
+            // 자기성찰 리포트 표 드로잉
+            var selfTbody = document.getElementById('flatSelfTableBody');
+            var savedSelf = localStorage.getItem(KEY_SELF);
+            var selfRecords = savedSelf ? JSON.parse(savedSelf) : [];
+            selfTbody.innerHTML = '';
+            
+            var filteredSelf = [];
+            for(var m=0; m<selfRecords.length; m++) {
+                if(parseInt(selfRecords[m].targetClass) === activeReport4Class) { filteredSelf.push(selfRecords[m]); }
+            }
+            filteredSelf.sort(function(a,b) { return a.evaluator.localeCompare(b.evaluator, 'ko'); });
+
+            if(filteredSelf.length > 0) {
+                for(var n=0; n<filteredSelf.length; n++) {
+                    var r = filteredSelf[n];
+                    var numberMatch = r.evaluator.match(/\d+번/);
+                    var displayNo = numberMatch ? numberMatch[0] : "-";
+                    selfTbody.innerHTML += '<tr>' +
+                        '<td>1학년 ' + r.targetClass + '반</td>' +
+                        '<td>' + displayNo + '</td>' +
+                        '<td><strong>' + r.targetName + '</strong></td>' +
+                        '<td><span style="color:#4c51bf; font-weight:bold;">' + r.score + '</span></td>' +
+                        '<td style="text-align:left; max-width:380px; word-break:break-all;">' + r.reason + '</td>' +
+                        '<td style="color:#a0aec0; font-size:0.8rem;">' + r.time + '</td>' +
+                    '</tr>';
+                }
+            } else {
+                selfTbody.innerHTML = '<tr><td colspan="6" style="color:#cbd5e1; padding:15px;">현재 ' + activeReport4Class + '반에 누적된 자기평가 기록이 없습니다.</td></tr>';
+            }
+        }
+
+        function renderGroupedTable(index, storageKey, classNum, headers) {
+            var viewId = 'grouped' + (index === 1 ? 'Seller' : index === 2 ? 'Buyer' : 'Team') + 'View';
+            var container = document.getElementById(viewId);
+            var savedRaw = localStorage.getItem(storageKey);
+            var records = savedRaw ? JSON.parse(savedRaw) : [];
+            container.innerHTML = '';
+
+            var groupedData = processGroupingForClass(records, classNum);
+
+            if(groupedData.length > 0) {
+                for(var i=0; i<groupedData.length; i++) {
+                    var g = groupedData[i];
+                    var html = '<div class="class-section" style="border-left: 5px solid var(--secondary-color);">' +
+                        '<p style="margin-bottom: 6px; font-weight:bold; color:#1a202c; font-size:0.92rem;">🎯 대상자 성명: [ ' + g.name + ' ] 학생 평정 세부목록</p>' +
+                        '<div class="table-wrapper">' +
+                            '<table>' +
+                                '<thead><tr>';
+                    for(var h=0; h<headers.length; h++) { html += '<th>' + headers[h] + '</th>'; }
+                    html += '</tr></thead><tbody>';
+                    
+                    for(var d=0; d<g.list.length; d++) {
+                        var item = g.list[d];
+                        html += '<tr>';
+                        if(index === 1) {
+                            html += '<td>' + item.round + '</td><td>' + item.evaluator + '</td><td><strong>' + item.score + '</strong></td><td>' + item.time + '</td>';
+                        } else if(index === 2) {
+                            html += '<td>' + item.booth + '</td><td>' + item.evaluator + '</td><td><strong>' + item.score + '</strong></td><td>' + item.time + '</td>';
+                        } else if(index === 3) {
+                            html += '<td>' + item.evaluator + '</td><td><strong>' + item.score + '</strong></td><td style="text-align:left;">' + item.reason + '</td><td>' + item.time + '</td>';
+                        }
+                        html += '</tr>';
+                    }
+                    html += '</tbody></table></div></div>';
+                    container.innerHTML += html;
+                }
+            } else {
+                container.innerHTML = '<p style="color:#b39eb5; text-align:center; padding:15px; border:1px dashed #cbd5e1; border-radius:8px;">현재 ' + classNum + '반 대상 평정 데이터가 비어 있습니다.</p>';
+            }
+        }
+
+        function switchPage(pageId) {
+            document.getElementById('masterAdminContainer').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            
+            var pages = ['pageLogin', 'pageMenu', 'pageSeller', 'pageBuyer', 'pageTeam', 'pageSelf', 'pageScore'];
+            for(var i=0; i<pages.length; i++) {
+                var el = document.getElementById(pages[i]);
+                if(el) {
+                    if(pages[i] === pageId) { el.style.display = 'block'; }
+                    else { el.style.display = 'none'; }
+                }
+            }
+        }
+
+        function downloadCSV(type) {
+            var storageKey = type === 'seller' ? KEY_SELLER : type === 'buyer' ? KEY_BUYER : type === 'team' ? KEY_TEAM : KEY_SELF;
+            var savedRaw = localStorage.getItem(storageKey);
+            var records = savedRaw ? JSON.parse(savedRaw) : [];
+            if(!records.length) { alert("다운로드할 데이터 원본이 존재하지 않습니다."); return; }
+
+            var csvContent = ""; var fileName = ""; var BOM = "\uFEFF";
+
+            if(type === 'seller') {
+                csvContent += "회차,평가자,대상자,평가결과,제출시간\n";
+                for(var i=0; i<records.length; i++) { var r = records[i]; csvContent += '"' + r.round + '","' + r.evaluator + '","' + r.targetName + '","' + r.score + '","' + r.time + '"\n'; }
+            } else if(type === 'buyer') {
+                csvContent += "방문부스조,평가자,대상자,설명 발표평가,제출시간\n";
+                for(var i=0; i<records.length; i++) { var r = records[i]; csvContent += '"' + r.booth + '","' + r.evaluator + '","' + r.targetName + '","' + r.score + '","' + r.time + '"\n'; }
+            } else if(type === 'team') {
+                csvContent += "대상반,평가자,대상조원,기여도평정,구체적 동료평가 사유,제출시간\n";
+                for(var i=0; i<records.length; i++) { var r = records[i]; csvContent += '"' + r.targetClass + '","' + r.evaluator + '","' + r.targetName + '","' + r.score + '","' + r.reason + '","' + r.time + '"\n'; }
+            } else if(type === 'self') {
+                csvContent += "대상반,평가자(학번정보),학생성명,본인성찰총평,자기성찰 사유 및 반성,제출시간\n";
+                for(var i=0; i<records.length; i++) { var r = records[i]; csvContent += '"' + r.targetClass + '","' + r.evaluator + '","' + r.targetName + '","' + r.score + '","' + r.reason + '","' + r.time + '"\n'; }
+            }
+            fileName = "지식시장_데이터_" + type + ".csv";
+            var blob = new Blob([BOM + csvContent], { type: "text/csv;charset=utf-8;" });
+            var link = document.createElement("a");
+            link.setAttribute("href", URL.createObjectURL(blob)); link.setAttribute("download", fileName);
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+
+        function clearStorageAll() {
+            if(confirm('🚨 [경고] 2주간 수집된 모든 수행평가 원본 기록들이 영구 영방향 파쇄됩니다. 포맷합니까?')) {
+                localStorage.clear(); alert('데이터베이스 초기화 완료.'); location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
