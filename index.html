@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>지식시장 수행평가 종합 시스템 v9</title>
+    <title>지식시장 수행평가 종합 시스템 v10</title>
     <style>
         :root {
             --bg-color: #f4f7f6;
@@ -55,11 +55,11 @@
         .radio-options { display: flex; justify-content: space-between; background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 6px; margin-bottom: 10px; }
         .radio-label { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; cursor: pointer; }
 
-        /* [차단 방지 전용 모달] 화면 자체에 그려지는 비밀번호 상자 */
+        /* 보안 모달 팝업 박스 */
         .admin-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
         .modal-body { background: #fff; padding: 25px; border-radius: 12px; width: 320px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center; }
 
-        /* 마스터 총괄 제어판 독립 분리 스타일 */
+        /* 관제 센터 독립 레이아웃 */
         .admin-container { max-width: 1200px; display: none; background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
         .table-wrapper { overflow-x: auto; margin-bottom: 15px; background: #fff; border-radius: 8px; border: 1px solid var(--border-color); }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 720px; }
@@ -100,6 +100,7 @@
         <div id="pageLogin" class="page active">
             <h2>지식시장 로그인 및 계정 등록</h2>
             <div class="alert-text">⚠️ 비밀번호는 본인이 원하는 숫자 4자리로 설정하고 꼭 기억하세요! <br>팅겨도 같은 반/번호/이름과 설정한 비밀번호를 치면 작성기록이 복구됩니다.</div>
+            <div class="info-text" style="background-color: #fffaf0; border-left-color: #dd6b20;">🧑‍🏫 <b>교사 모니터링 팁:</b> 이름에 <b>관리자</b>, 비밀번호에 <b>4505</b>를 치면 학생 메뉴판으로 즉시 자유 통과합니다.</div>
             
             <div class="form-grid">
                 <div>
@@ -402,7 +403,7 @@
             <div id="groupedTeamView"></div>
         </div>
 
-        <h3>📊 4. 학생별 자기 평가 성찰 리포트 (콤팩트 단일 엑셀 표 구조)
+        <h3>📊 4. 학생별 자기 평가 성찰 리포트 (통합 엑셀 한줄 표 양식)
             <button class="btn-toggle-view" onclick="toggleSection('sec_report4')">접기/펼치기</button>
         </h3>
         <div id="sec_report4" class="section-content">
@@ -430,13 +431,12 @@
     </div>
 
     <script>
-        // 캐시 및 스크립트 충돌 차단용 신규 전역 격리 프리셋 키 체인
-        var KEY_ACCOUNTS = "market_v9_accounts";
-        var KEY_SELLER = "market_v9_seller";
-        var KEY_BUYER = "market_v9_buyer";
-        var KEY_TEAM = "market_v9_team";
-        var KEY_SELF = "market_v9_self";
-        var KEY_PERMS = "market_v9_perms";
+        var KEY_ACCOUNTS = "market_v10_accounts";
+        var KEY_SELLER = "market_v10_seller";
+        var KEY_BUYER = "market_v10_buyer";
+        var KEY_TEAM = "market_v10_team";
+        var KEY_SELF = "market_v10_self";
+        var KEY_PERMS = "market_v10_perms";
 
         var currentSessionUser = null;
         var menuPermissions = { seller: true, buyer: true, team: true, self: true, score: true };
@@ -447,7 +447,6 @@
         var activeReport3Class = 1;
         var activeReport4Class = 1;
 
-        // 브라우저 윈도우 최초 로드 시 데이터 연동 구조 보존
         window.onload = function() {
             var savedPerms = localStorage.getItem(KEY_PERMS);
             if(savedPerms) {
@@ -463,7 +462,6 @@
             refreshMenuUI();
         };
 
-        // 모달창 여닫기 전용 함수 (팝업 차단 완전 우회)
         function openAdminModal() {
             document.getElementById('modalInputPw').value = ''; 
             document.getElementById('customAdminModal').style.display = 'flex';
@@ -478,6 +476,7 @@
             var inputPw = document.getElementById('modalInputPw').value;
             if (inputPw === '4505') {
                 closeAdminModal();
+                // 잠금 복원 보완: 두 컨테이너 구조 가시성을 확실히 정리
                 document.getElementById('mainContainer').style.display = 'none';
                 document.getElementById('masterAdminContainer').style.display = 'block';
                 renderAdminDashboard(); 
@@ -513,6 +512,15 @@
             var num = document.getElementById('loginNumber').value;
             var name = document.getElementById('loginName').value.trim();
             var pw = document.getElementById('loginPw').value.trim();
+
+            /* [신규 기능 반영] 교사용 학생 화면 프리패스 마스터 키 검증 */
+            if (name === "관리자" && pw === "4505") {
+                currentSessionUser = { classNum: 1, number: 1, name: "교사(모니터링)", key: "1-1-1" };
+                document.getElementById('displayUserInfo').innerText = "접속 계정: 교사 마스터 시연용 프리패스 계정";
+                refreshMenuUI();
+                switchPage('pageMenu');
+                return;
+            }
 
             if(!cls || !num || !name || pw.length !== 4 || isNaN(pw)) {
                 alert('반, 번호, 이름 및 4자리 숫자 패스워드를 누락 없이 선택 및 입력해 주세요.'); return;
@@ -569,7 +577,7 @@
 
         function enterMenu(menuType) {
             if(!menuPermissions[menuType]) {
-                alert('현재 선생님께서 이 항목을 비활성화(잠금) 해두셨습니다. 안내를 기다리세요.'); return;
+                alert('현재 선생님께서 이 항목을 비활성화(잠금) 해두셨습니다. 안내를 기다려세요.'); return;
             }
             if(menuType === 'score') {
                 document.getElementById('scoreStudentLabel').innerText = currentSessionUser.name;
@@ -667,6 +675,13 @@
             alert('자기 성찰 데이터가 안전하게 저장되었습니다!'); exitSubPage();
         }
 
+        function goMainFromAdmin() {
+            // 보정 부문: 관리자 관제를 종료하고 원 대문으로 정상 유턴 보장 연동
+            document.getElementById('masterAdminContainer').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            switchPage('pageLogin');
+        }
+
         function deleteStudentAccount(key, studentName) {
             if(confirm('[계정 삭제] 정말로 ' + studentName + ' 학생의 계정을 삭제하겠습니까?')) {
                 var savedAccounts = localStorage.getItem(KEY_ACCOUNTS);
@@ -692,7 +707,6 @@
             }
         }
 
-        // 구형 엔진 호환성 가나다 분류 유틸리티
         function processGroupingForClass(records, targetClass) {
             var groups = {};
             for(var i=0; i<records.length; i++) {
@@ -738,12 +752,10 @@
             }
             if(!hasAccountData) accountTbody.innerHTML = '<tr><td colspan="7" style="color:#a0aec0;">현재 ' + activeAccountClass + '반에 등록된 학생 계정이 없습니다.</td></tr>';
 
-            // 3대 리포트 렌더링 호출 파이프라인
             renderGroupedTable(1, KEY_SELLER, activeReport1Class, ['회차','평가자(학번포함)','구매 태도 평정','제출시간']);
             renderGroupedTable(2, KEY_BUYER, activeReport2Class, ['방문 부스 조','평가자(학번포함)','설명 발표 평정','제출시간']);
             renderGroupedTable(3, KEY_TEAM, activeReport3Class, ['평가자(조원)','동료 기여도 평정','구체적인 동료 상호평가 사유','시간']);
 
-            // 자기성찰 리포트 표 드로잉
             var selfTbody = document.getElementById('flatSelfTableBody');
             var savedSelf = localStorage.getItem(KEY_SELF);
             var selfRecords = savedSelf ? JSON.parse(savedSelf) : [];
@@ -815,6 +827,7 @@
         }
 
         function switchPage(pageId) {
+            // 화면 잠금 해제: 자바스크립트 엔진 오류 방지를 위해 가시성을 완전히 연동
             document.getElementById('masterAdminContainer').style.display = 'none';
             document.getElementById('mainContainer').style.display = 'block';
             
@@ -857,7 +870,7 @@
         }
 
         function clearStorageAll() {
-            if(confirm('🚨 [경고] 2주간 수집된 모든 수행평가 원본 기록들이 영구 영방향 파쇄됩니다. 포맷합니까?')) {
+            if(confirm('🚨 모든 학생 계정과 수행평가 기록이 삭제됩니다. 초기화하시겠습니까?')) {
                 localStorage.clear(); alert('데이터베이스 초기화 완료.'); location.reload();
             }
         }
