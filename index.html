@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>지식시장 수행평가 종합 시스템 v10</title>
+    <title>지식시장 수행평가 종합 시스템 v11</title>
     <style>
         :root {
             --bg-color: #f4f7f6;
@@ -84,6 +84,7 @@
 </head>
 <body>
 
+    <!-- ================= [교사용 패스워드 인증 모달창] ================= -->
     <div id="customAdminModal" class="admin-modal">
         <div class="modal-body">
             <h4 style="margin-bottom: 12px; color: #4a5568;">🔑 교사용 마스터 비밀번호</h4>
@@ -94,14 +95,18 @@
         </div>
     </div>
 
+    <!-- ================= 학생단 대시보드 뼈대 구조 ================= -->
     <div id="mainContainer" class="container">
+        <!-- 상단 고정 관리자 버튼 -->
         <button class="admin-trigger btn-sm" onclick="openAdminModal()">관리자 페이지</button>
 
+        <!-- [화면 1] 로그인 및 계정 등록 대문 -->
         <div id="pageLogin" class="page active">
             <h2>지식시장 로그인 및 계정 등록</h2>
             <div class="alert-text">⚠️ 비밀번호는 본인이 원하는 숫자 4자리로 설정하고 꼭 기억하세요! <br>팅겨도 같은 반/번호/이름과 설정한 비밀번호를 치면 작성기록이 복구됩니다.</div>
-            <div class="info-text" style="background-color: #fffaf0; border-left-color: #dd6b20;">🧑‍🏫 <b>교사 모니터링 팁:</b> 이름에 <b>관리자</b>, 비밀번호에 <b>4505</b>를 치면 학생 메뉴판으로 즉시 자유 통과합니다.</div>
             
+            <!-- 주황색 가이드 박스 완전 파쇄 완료 -->
+
             <div class="form-grid">
                 <div>
                     <label>반</label>
@@ -114,7 +119,7 @@
                     <label>번호</label>
                     <select id="loginNumber" required>
                         <option value="">선택(번)</option>
-                        <option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option>
+                        <option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="4">4반</option><option value="5">5번</option>
                         <option value="6">6번</option><option value="7">7번</option><option value="8">8번</option><option value="9">9번</option><option value="10">10번</option>
                         <option value="11">11번</option><option value="12">12번</option><option value="13">13번</option><option value="14">14번</option><option value="15">15번</option>
                         <option value="16">16번</option><option value="17">17번</option><option value="18">18번</option><option value="19">19번</option><option value="20">20번</option>
@@ -133,6 +138,7 @@
             <button class="btn-block btn-submit" style="background-color: var(--primary-color); color:white;" onclick="handleLogin()">로그인 / 학생 등록하고 입장</button>
         </div>
 
+        <!-- [화면 2] 수행평가 메뉴판 대시보드 -->
         <div id="pageMenu" class="page">
             <div class="user-header">
                 <span id="displayUserInfo">-</span>
@@ -150,6 +156,7 @@
             <div id="menu_score" class="btn-menu" style="margin-top:12px; display:block;" onclick="enterMenu('score')">🔑 5. 내 수행평가 점수 / 피드백 확인란</div>
         </div>
 
+        <!-- [세부메뉴 1] 판매자 평가창 -->
         <div id="pageSeller" class="page">
             <h2>1. 판매자 평가 (구매자 태도)</h2>
             <div class="info-text">💡 우리 부스에 방문한 구매자들의 태도를 평가해 주세요. <br><span style="color:red; font-weight:bold;">※ 이름은 반드시 성을 붙여 전체 이름을 정확하게 적어주세요.</span></div>
@@ -198,6 +205,7 @@
             <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
         </div>
 
+        <!-- [세부메뉴 2] 구매자 평가창 -->
         <div id="pageBuyer" class="page">
             <h2>2. 구매자 평가 (판매자 발표)</h2>
             <div class="info-text">💡 내가 방문한 탐구 부스의 설명자들을 평가해 주세요. <br><span style="color:red; font-weight:bold;">※ 이름은 반드시 성을 붙여 전체 이름을 정확하게 적어주세요.</span></div>
@@ -247,6 +255,7 @@
             <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
         </div>
 
+        <!-- [세부메뉴 3] 동료 기여도 상호평가 -->
         <div id="pageTeam" class="page">
             <h2>3. 조원(동료) 평가</h2>
             <div class="info-text">💡 같은 조에서 함께 고생한 조원들의 활동 참여도를 상호 평가해 주세요. <br><span style="color:red; font-weight:bold;">※ 이름은 반드시 성을 붙여 전체 이름을 정확하게 적어주세요.</span></div>
@@ -272,6 +281,7 @@
             <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
         </div>
 
+        <!-- [세부메뉴 4] 자기성찰 보고창 -->
         <div id="pageSelf" class="page">
             <h2>4. 나의 성찰 자기 평가</h2>
             <div class="info-text">💡 지식시장 부스 운영 및 참여 활동 과정에서 자기 자신을 정직하게 성찰해 봅니다.</div>
@@ -294,6 +304,7 @@
             <button class="btn-block btn-back" onclick="exitSubPage()">메뉴판으로 가기</button>
         </div>
 
+        <!-- [세부메뉴 5] 교사 피드백 확인서랍 -->
         <div id="pageScore" class="page">
             <h2>🔑 나의 수행평가 최종 결과 확인</h2>
             <div class="info-text">교과 담당 선생님이 평가 점수 조회를 활성화한 뒤 확인 가능한 보안 서랍입니다.</div>
@@ -307,10 +318,14 @@
         </div>
     </div>
 
+    <!-- =============================================================
+                     [교사 전용 독립 관제 대시보드]
+         ============================================================= -->
     <div id="masterAdminContainer" class="admin-container">
         <h2>📊 지식시장 총괄 마스터 관제 센터</h2>
         <p style="text-align: center; margin-bottom: 20px; color:#ef4444; font-weight:bold;">🔓 인증 보안 수준: 교사 관리 모드 활성화</p>
         
+        <!-- [1] 실시간 메뉴 개폐 장치 -->
         <h3>⚙️ 학생단 접속 메뉴 활성화 스위치 (실시간 제어)
             <button class="btn-toggle-view" onclick="toggleSection('sec_switch')">접기/펼치기</button>
         </h3>
@@ -322,6 +337,7 @@
             <label><input type="checkbox" id="toggle_score" checked onchange="updateMenuControl()"> 5. 성적확인 서랍 오픈</label>
         </div>
 
+        <!-- [2] 학생 명부 채점판 (고정형 선택 버튼) -->
         <h3>👥 가입된 학생 명부 및 수행 채점 (반별 필터링)
             <button class="btn-toggle-view" onclick="toggleSection('sec_accounts')">접기/펼치기</button>
         </h3>
@@ -345,6 +361,7 @@
             </div>
         </div>
 
+        <!-- [3] 엑셀 백업 추출 허브 -->
         <h3>📥 평가 부문별 엑셀(CSV) 백업본 다운로드
             <button class="btn-toggle-view" onclick="toggleSection('sec_csv')">접기/펼치기</button>
         </h3>
@@ -355,6 +372,7 @@
             <button class="btn-block btn-download" onclick="downloadCSV('self')" style="background-color: #cbd5e1; margin-bottom:5px;">📥 4. 자기성찰평가(사유포함) 내보내기</button>
         </div>
 
+        <!-- [4] 4대 통합 분석 리포트 대시보드 -->
         <h3>📊 1. 구매자 태도 분석 리포트 (대상자별 묶음)
             <button class="btn-toggle-view" onclick="toggleSection('sec_report1')">접기/펼치기</button>
         </h3>
@@ -430,13 +448,16 @@
         <button class="btn-block" style="background-color: #ffb3ba; color: #333;" onclick="clearStorageAll()">⚠️ 데이터베이스 포맷 (전체 영구 삭제)</button>
     </div>
 
+    <!-- =============================================================
+                        JAVASCRIPT CORE STABLE ENGINE
+         ============================================================= -->
     <script>
-        var KEY_ACCOUNTS = "market_v10_accounts";
-        var KEY_SELLER = "market_v10_seller";
-        var KEY_BUYER = "market_v10_buyer";
-        var KEY_TEAM = "market_v10_team";
-        var KEY_SELF = "market_v10_self";
-        var KEY_PERMS = "market_v10_perms";
+        var KEY_ACCOUNTS = "market_v11_accounts";
+        var KEY_SELLER = "market_v11_seller";
+        var KEY_BUYER = "market_v11_buyer";
+        var KEY_TEAM = "market_v11_team";
+        var KEY_SELF = "market_v11_self";
+        var KEY_PERMS = "market_v11_perms";
 
         var currentSessionUser = null;
         var menuPermissions = { seller: true, buyer: true, team: true, self: true, score: true };
@@ -476,7 +497,6 @@
             var inputPw = document.getElementById('modalInputPw').value;
             if (inputPw === '4505') {
                 closeAdminModal();
-                // 잠금 복원 보완: 두 컨테이너 구조 가시성을 확실히 정리
                 document.getElementById('mainContainer').style.display = 'none';
                 document.getElementById('masterAdminContainer').style.display = 'block';
                 renderAdminDashboard(); 
@@ -513,7 +533,7 @@
             var name = document.getElementById('loginName').value.trim();
             var pw = document.getElementById('loginPw').value.trim();
 
-            /* [신규 기능 반영] 교사용 학생 화면 프리패스 마스터 키 검증 */
+            /* 교사용 시연 마스터 키 기능은 코드 내부에 철저히 암호로 은닉 유지 */
             if (name === "관리자" && pw === "4505") {
                 currentSessionUser = { classNum: 1, number: 1, name: "교사(모니터링)", key: "1-1-1" };
                 document.getElementById('displayUserInfo').innerText = "접속 계정: 교사 마스터 시연용 프리패스 계정";
@@ -676,7 +696,6 @@
         }
 
         function goMainFromAdmin() {
-            // 보정 부문: 관리자 관제를 종료하고 원 대문으로 정상 유턴 보장 연동
             document.getElementById('masterAdminContainer').style.display = 'none';
             document.getElementById('mainContainer').style.display = 'block';
             switchPage('pageLogin');
@@ -827,7 +846,6 @@
         }
 
         function switchPage(pageId) {
-            // 화면 잠금 해제: 자바스크립트 엔진 오류 방지를 위해 가시성을 완전히 연동
             document.getElementById('masterAdminContainer').style.display = 'none';
             document.getElementById('mainContainer').style.display = 'block';
             
